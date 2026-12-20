@@ -102,7 +102,39 @@ def save_mail_log(student_id, student_name, original_mail, ai_res):
     conn.commit()
 
 # ---------------------------------------------------------------- 브라우저 일본어 음성(TTS) 버튼 컴포넌트
+# ---------------------------------------------------------------- OpenAI 자연스러운 일본어 음성(TTS)
+@st.cache_data(show_spinner=False)
+def generate_openai_tts(text: str, voice: str = "onyx") -> bytes:
+    """OpenAI TTS로 자연스러운 일본어 음성(MP3)을 생성합니다. 같은 문장은 캐시됩니다."""
+    client = OpenAI(api_key=OPENAI_API_KEY)
+    clean_text = str(text).replace("李", "イ")
+    resp = client.audio.speech.create(
+        model="tts-1",   # 더 고음질이 필요하면 "tts-1-hd" 또는 "gpt-4o-mini-tts"
+        voice=voice,     # 남성: "onyx", "echo" / 여성: "nova", "shimmer", "alloy"
+        input=clean_text,
+    )
+    return resp.content
+
 def render_tts_button(text: str, label: str = "🔊 듣기", auto_play: bool = False):
+    # OpenAI API 키가 있으면 자연스러운 AI 음성 사용
+    if OPENAI_API_KEY:
+        btn_key = f"tts_{abs(hash(text + label))}"
+        if auto_play:
+            try:
+                audio_bytes = generate_openai_tts(text)
+                st.audio(audio_bytes, format="audio/mp3", autoplay=True)
+            except Exception:
+                pass
+        else:
+            if st.button(label, key=btn_key):
+                try:
+                    audio_bytes = generate_openai_tts(text)
+                    st.audio(audio_bytes, format="audio/mp3", autoplay=True)
+                except Exception as e:
+                    st.error(f"음성 생성 오류: {e}")
+        return
+
+    # API 키가 없을 때만 기존 브라우저 기본 음성으로 동작
     safe_text = json.dumps(str(text).replace("李", "イ"), ensure_ascii=False)
     auto_js = "speakNow();" if auto_play else ""
     html_code = f"""
