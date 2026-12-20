@@ -23,7 +23,7 @@ def get_secret(key: str, default: str = "") -> str:
 
 OPENAI_API_KEY = get_secret("OPENAI_API_KEY")
 ADMIN_PASSWORD = get_secret("ADMIN_PASSWORD", "0987")
-MODEL = get_secret("MEISHI_MODEL", "gpt-4o-mini")  # 비용 절감과 속도에 유리한 기본값
+MODEL = get_secret("MEISHI_MODEL", "gpt-4o")  # 비용 절감과 속도에 유리한 기본값
 LEVEL = "日本語を学ぶ韓国の専門大学2年生(卒業年次)、中級"
 
 # ---------------------------------------------------------------- DB 초기화 (학생 기록 저장)
